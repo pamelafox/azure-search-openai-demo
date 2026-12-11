@@ -41,6 +41,25 @@ To deploy to Azure Container Apps, please follow the following steps:
 
     **Important**: Beware that the resources created by this command will incur immediate costs, primarily from the AI Search resource. These resources may accrue costs even if you interrupt the command before it is fully executed. You can run `azd down` or delete the resources manually to avoid unnecessary spending.
 
+## Add a custom domain
+
+Deploy the sample first so Azure assigns a hostname to the Container App. You'll need a domain you own, access to its DNS settings, and publicly reachable HTTP ingress for a managed certificate.
+
+1. In the Azure portal, open the Container App that hosts the backend. Under **Networking > Custom domains**, select **Add custom domain**, choose **Managed certificate**, and enter your domain.
+2. At your DNS provider, add the routing and ownership verification records shown in the portal. For example, if your DNS zone is `contoso.com`:
+
+    | Domain | Routing record | Ownership verification record |
+    | --- | --- | --- |
+    | `chat.contoso.com` (subdomain) | `CNAME` at `chat` pointing directly to the Container App's generated hostname | `TXT` at `asuid.chat` with the verification code shown in the portal |
+    | `contoso.com` (apex domain) | `A` at `@` pointing to the Container Apps environment's IP address | `TXT` at `asuid` with the verification code shown in the portal |
+
+3. In the portal, select **Validate**, then **Add**. Once the domain shows **Secured**, open it over HTTPS and verify that the chat app loads.
+4. If you enabled [login](login_and_acl.md), add the custom hostname's Web redirect URI to the Microsoft Entra client app registration (for example, `https://chat.contoso.com/.auth/login/aad/callback`). Test sign-in on the new hostname. The sample's post-provision auth script updates redirect URIs using `BACKEND_URI`, so recheck the custom entry after re-provisioning.
+
+If validation fails, allow time for DNS changes to propagate and check that the records match the portal. For a subdomain, don't proxy the CNAME or point it at an intermediate hostname: the direct record is required for managed certificate issuance and renewal. If your root domain uses CAA records, make sure they allow DigiCert.
+
+See Microsoft Learn for the [managed certificate requirements and Azure CLI steps](https://learn.microsoft.com/azure/container-apps/custom-domains-managed-certificates) or for [using your own certificate](https://learn.microsoft.com/azure/container-apps/custom-domains-certificates).
+
 ## Customizing Workload Profile
 
 The default workload profile is Consumption. If you want to use a dedicated workload profile like D4, please run:
