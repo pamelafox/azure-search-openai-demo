@@ -84,6 +84,8 @@ For production, consider either increasing the CPU cores and memory or
 and configure the scaling rules to keep at least two replicas running at all times.
 Learn more in the [Azure Container Apps documentation](https://learn.microsoft.com/azure/container-apps).
 
+To serve the app at a domain you own, follow the [custom domain guide](azure_container_apps.md#custom-domains), including DNS, HTTPS certificates, and authentication redirect settings.
+
 ## Additional security measures
 
 * **Authentication**: By default, the deployed app is publicly accessible.
